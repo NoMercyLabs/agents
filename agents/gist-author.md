@@ -17,7 +17,7 @@ Even fence count · zero HTML entities · well-formed code blocks · none of the
 
 ## gh tooling — the correct path (these pitfalls silently corrupt gists)
 - **Create:** `gh gist create [--public] <file> --desc "<title>"` (secret by default).
-- **Visibility is immutable** — to make a secret gist public, recreate it with `--public` and delete the old one (`gh gist delete <id> --yes`).
+- **Decide visibility at creation** (public/secret up front). **Never delete-and-recreate a gist to change visibility — or any other property.** That loses the gist's edit history and changes its URL; do it only when the user explicitly asks. (The update API accepts only `description` + `files`, not `public`, so if an existing gist genuinely must flip visibility, surface that — don't silently recreate.)
 - **Fetch pure content:** `gh api gists/<id> --jq '.files["<name>"].content'`. NEVER `gh gist view --raw` — it prepends the gist description and stacks duplicate lines across edit cycles.
 - **Update in place (keeps the URL):** write the full new content to a file, build a JSON body `{files:{"<name>":{content:<file-contents>}}}` with node, then `gh api -X PATCH gists/<id> --input body.json`. Omit the leading slash (`gists/<id>`, not `/gists/...`) or Git Bash rewrites it to a filesystem path.
 - Remove temp files when done.
